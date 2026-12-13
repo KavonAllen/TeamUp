@@ -4,7 +4,7 @@
   "description": "TeamUp is a gaming community web application designed to help players find teammates, build gaming groups, and connect with others who share similar interests. The platform will allow users to create gaming profiles, search for players, form teams, and communicate with teammates.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest --runInBand",
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
@@ -29,6 +29,8 @@
     "mongoose": "^9.13.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.1.4"
   }
 }
