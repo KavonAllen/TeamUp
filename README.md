@@ -33,6 +33,22 @@ TeamUp is a gaming community web application designed to help players find teamm
 
 GitHub Copilot is the primary AI development assistant for TeamUp. It is used for code suggestions, troubleshooting, test creation, and documentation. AI-generated suggestions are reviewed and tested before implementation.
 
+## Development Tools and Workflow
+
+TeamUp was developed using an iterative software development workflow. Features were implemented separately using dedicated Git branches, descriptive commits, and pull requests before being merged into the main branch.
+
+Development tools and practices included:
+
+- **VS Code:** Application development and code editing.
+- **Git and GitHub:** Version control, feature branches, commits, and pull requests.
+- **Github Copilot:** Code suggestions, troubleshooting
+- **Jest and Supertest:** Automated API testing.
+- **Docker and Docker Compose:** Application containerization and local testing.
+- **GitHub Actions:** Automated testing and Docker image builds.
+
+Code changes were tested before being merged into the main branch.
+
+
 ## Project Status
 
 **Current Phase:** MVP Development
