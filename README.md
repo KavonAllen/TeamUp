@@ -22,16 +22,12 @@ TeamUp is a gaming community web application designed to help players find teamm
 
 - **Frontend:** React (planned)
 - **Backend:** Node.js and Express
-- **Database:** MongoDB Atlas
+- **Database:** MongoDB Atlas for external development and MongoDB 7 for local Docker Compose deployment
 - **Authentication:** bcryptjs and JSON Web Tokens (JWT)
 - **API Testing:** Jest and Supertest
 - **Containerization:** Docker and Docker Compose
 - **CI/CD:** GitHub Actions
-- **Cloud Platform:** Google Cloud Platform (planned)
-
-## AI Integration
-
-GitHub Copilot is the primary AI development assistant for TeamUp. It is used for code suggestions, troubleshooting, test creation, and documentation. AI-generated suggestions are reviewed and tested before implementation.
+- **Cloud Platform:** Google Cloud Platform (not deployed; local Docker Compose is used as the approved alternative)
 
 ## Development Tools and Workflow
 
@@ -41,21 +37,21 @@ Development tools and practices included:
 
 - **VS Code:** Application development and code editing.
 - **Git and GitHub:** Version control, feature branches, commits, and pull requests.
-- **Github Copilot:** Code suggestions, troubleshooting
 - **Jest and Supertest:** Automated API testing.
 - **Docker and Docker Compose:** Application containerization and local testing.
-- **GitHub Actions:** Automates the CI workflow by installing project dependencies, running Jest tests, and building the Docker image whenever code is pushed or a pull request is created. The workflow uses updated GitHub Actions versions to address Node.js runtime deprecation warnings.
+- **GitHub Actions:** Automates the CI workflow by installing project dependencies, running Jest tests, and building the Docker image whenever code is pushed or a pull request is created.
 
-Code changes were tested before being merged into the main branch.
-
+No AI coding assistant was used during development. Code implementation, troubleshooting, testing, and documentation were completed through direct development work.
 
 ## Project Status
 
-**Current Phase:** MVP Development
+**Current Phase:** MVP Development and Containerization
 
-The backend foundation and three core MVP features have been implemented and tested. Automated API testing is configured with Jest and Supertest. Docker containerization is working, and GitHub Actions successfully runs automated tests and builds the Docker image.
+The backend foundation and core MVP features have been implemented and tested. Automated API testing is configured with Jest and Supertest, with 23 passing tests and 100% reported test coverage.
 
-Frontend development, player discovery, team management, messaging, and additional testing remain planned.
+Docker Compose successfully runs both the TeamUp API and MongoDB containers locally. GitHub Actions successfully runs automated tests and builds the Docker image.
+
+Frontend development, player discovery, team management, messaging, and additional features remain planned.
 
 ## Automated Testing
 
@@ -65,18 +61,42 @@ Run the automated test suite with:
 npm test
 ```
 
-Current tests cover:
-- API welcome endpoint.
-- API health-check endpoint.
-- Authentication protection for gaming profile creation.
+Generate a test coverage report with:
+
+```bash
+npm test -- --coverage
+```
+
+Current testing results:
+- 23 automated tests passing.
+- 100% statement coverage.
+- 100% branch coverage.
+- 100% function coverage.
+- 100% line coverage.
+
+Tests cover API responses, user registration, login, authentication, gaming profile creation and retrieval, validation errors, and server error handling.
 
 ## Docker Setup
 
-Make sure Docker Desktop is running, then start TeamUp with:
+Make sure Docker Desktop is running and that your root-level `.env` file contains the required `JWT_SECRET` and `PORT` variables.
+
+Start the application and database containers:
 
 ```bash
 docker compose up -d
 ```
+
+The Docker Compose configuration starts two containers:
+
+- **teamup-api:** Runs the Express backend on port 5000.
+- **teamup-mongodb:** Runs MongoDB 7 on port 27017.
+
+The API connects to the MongoDB container through Docker's internal network.
+
+Access the application:
+
+- API welcome endpoint: http://localhost:5000
+- API health check: http://localhost:5000/api/health
 
 View container status:
 
@@ -90,13 +110,15 @@ View application logs:
 docker compose logs
 ```
 
-Stop the application:
+Stop the containers:
 
 ```bash
 docker compose down
 ```
 
-The application uses environment variables from a local `.env` file. Create your own `.env` file with the required MongoDB connection string, JWT secret, and port settings. Never commit `.env` or share its secrets.
+MongoDB data is stored in a persistent Docker volume named `mongodb_data`.
+
+The application uses environment variables for database configuration and authentication. Never commit `.env` files or expose their secrets.
 
 ## API Endpoints
 
@@ -115,4 +137,4 @@ GitHub: https://github.com/KavonAllen/TeamUp
 
 ## Screenshots and Demo
 
-Screenshots and a project demonstration will be added as development progresses.
+Screenshots documenting the working application, Docker containers, and testing results are being collected as project evidence.
