@@ -44,7 +44,7 @@ Development tools and practices included:
 - **Github Copilot:** Code suggestions, troubleshooting
 - **Jest and Supertest:** Automated API testing.
 - **Docker and Docker Compose:** Application containerization and local testing.
-- **GitHub Actions:** Automated testing and Docker image builds.
+- **GitHub Actions:** Automates the CI workflow by installing project dependencies, running Jest tests, and building the Docker image whenever code is pushed or a pull request is created. The workflow uses updated GitHub Actions versions to address Node.js runtime deprecation warnings.
 
 Code changes were tested before being merged into the main branch.
 
