@@ -86,8 +86,61 @@ const getProfile = async (req, res) => {
         });
     }
 };
+// Search for other gaming profiles
+const searchPlayers = async (req, res) => {
+    try {
+        const { gamerTag, game, platform, skillLevel } = req.query;
 
+        // Build search filters
+        const filters = {
+            user: { $ne: req.userId }
+        };
+
+        if (gamerTag) {
+            filters.gamerTag = {
+                $regex: gamerTag,
+                $options: "i"
+            };
+        }
+
+        if (game) {
+            filters.games = {
+                $regex: game,
+                $options: "i"
+            };
+        }
+
+        if (platform) {
+            filters.platforms = {
+                $regex: platform,
+                $options: "i"
+            };
+        }
+
+        if (skillLevel) {
+            filters.skillLevel = skillLevel;
+        }
+
+        const players = await GamingProfile.find(filters)
+            .select("-__v")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: players.length,
+            data: players
+        });
+    } catch (error) {
+        console.error("Player search error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to search for players."
+        });
+    }
+};
 module.exports = {
     createProfile,
-    getProfile
+    getProfile,
+    searchPlayers
 };
