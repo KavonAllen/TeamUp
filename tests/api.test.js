@@ -8,6 +8,7 @@ jest.mock("../models/User", () => ({
 
 jest.mock("../models/GamingProfile", () => ({
     findOne: jest.fn(),
+    find: jest.fn(),
     create: jest.fn()
 }));
 
@@ -21,6 +22,60 @@ describe("TeamUp API Tests", () => {
     beforeEach(() => {
         jest.clearAllMocks();
     });
+
+    // Test successful player search
+test("GET /api/profile/search should return matching players", async () => {
+    const mockPlayers = [
+        {
+            gamerTag: "ProGamer",
+            games: ["Call of Duty"],
+            platforms: ["PC"],
+            skillLevel: "Advanced"
+            }
+        ];
+
+    GamingProfile.find.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+            sort: jest.fn().mockResolvedValue(mockPlayers)
+            })
+        });
+
+    const token = require("jsonwebtoken").sign(
+        { id: "507f1f77bcf86cd799439011" },
+        process.env.JWT_SECRET
+        );
+
+    const response = await request(app)
+        .get("/api/profile/search?game=Call%20of%20Duty&platform=PC&skillLevel=Advanced")
+        .set("Authorization", `Bearer ${token}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.count).toBe(1);
+    expect(response.body.data[0].gamerTag).toBe("ProGamer");
+    });
+
+    // Test player search when a database error occurs
+test("GET /api/profile/search should handle server errors", async () => {
+    GamingProfile.find.mockImplementation(() => {
+        throw new Error("Database error");
+        });
+
+    const token = require("jsonwebtoken").sign(
+        { id: "507f1f77bcf86cd799439011" },
+        process.env.JWT_SECRET
+        );
+
+    const response = await request(app)
+        .get("/api/profile/search")
+        .set("Authorization", `Bearer ${token}`);
+
+    expect(response.statusCode).toBe(500);
+    expect(response.body.success).toBe(false);
+    expect(response.body.message).toBe(
+        "Unable to search for players."
+        );
+     });
 
     test("POST /api/profile should reject an invalid token", async () => {
     const response = await request(app)
