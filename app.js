@@ -14,6 +14,7 @@ app.use(express.json());
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/teams", require("./routes/teamRoutes"));
 
 // Welcome route
 app.get("/", (req, res) => {

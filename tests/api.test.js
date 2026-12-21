@@ -12,8 +12,14 @@ jest.mock("../models/GamingProfile", () => ({
     create: jest.fn()
 }));
 
+jest.mock("../models/Team", () => ({
+    create: jest.fn(),
+    findById: jest.fn()
+}));
+
 const User = require("../models/User");
 const GamingProfile = require("../models/GamingProfile");
+const Team = require("../models/Team");
 const app = require("../app");
 
 // Test the TeamUp API
@@ -21,6 +27,100 @@ describe("TeamUp API Tests", () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+    });
+
+    // Test successful team creation
+    test("POST /api/teams should create a new team", async () => {
+        const mockTeam = {
+            _id: "507f1f77bcf86cd799439012",
+            name: "COD Champions",
+            game: "Call of Duty",
+            description: "Competitive team",
+            leader: "507f1f77bcf86cd799439011",
+            members: ["507f1f77bcf86cd799439011"]
+        };
+
+        Team.create.mockResolvedValue(mockTeam);
+
+        const token = require("jsonwebtoken").sign(
+            { id: "507f1f77bcf86cd799439011" },
+            process.env.JWT_SECRET
+        );
+
+        const response = await request(app)
+            .post("/api/teams")
+            .set("Authorization", `Bearer ${token}`)
+            .send({
+                name: "COD Champions",
+                game: "Call of Duty",
+                description: "Competitive team"
+            });
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body.success).toBe(true);
+        expect(response.body.data.name).toBe("COD Champions");
+        expect(Team.create).toHaveBeenCalled();
+    });
+
+    // Test team creation with missing required fields
+    test("POST /api/teams should reject missing fields", async () => {
+        const token = require("jsonwebtoken").sign(
+            { id: "507f1f77bcf86cd799439011" },
+            process.env.JWT_SECRET
+        );
+
+        const response = await request(app)
+            .post("/api/teams")
+            .set("Authorization", `Bearer ${token}`)
+            .send({
+                description: "Competitive team"
+            });
+
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(Team.create).not.toHaveBeenCalled();
+    });
+
+
+    // Test successful team joining
+    test("POST /api/teams/:id/join should add a member", async () => {
+        const mockTeam = {
+            members: [],
+            save: jest.fn().mockResolvedValue(true)
+        };
+
+        Team.findById.mockResolvedValue(mockTeam);
+
+        const token = require("jsonwebtoken").sign(
+            { id: "507f1f77bcf86cd799439011" },
+            process.env.JWT_SECRET
+        );
+
+        const response = await request(app)
+            .post("/api/teams/507f1f77bcf86cd799439012/join")
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(mockTeam.members).toContain("507f1f77bcf86cd799439011");
+        expect(mockTeam.save).toHaveBeenCalled();
+    });
+
+    // Test joining a team that does not exist
+    test("POST /api/teams/:id/join should return 404 for missing teams", async () => {
+        Team.findById.mockResolvedValue(null);
+
+        const token = require("jsonwebtoken").sign(
+            { id: "507f1f77bcf86cd799439011" },
+            process.env.JWT_SECRET
+        );
+
+        const response = await request(app)
+            .post("/api/teams/507f1f77bcf86cd799439012/join")
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.statusCode).toBe(404);
+        expect(response.body.success).toBe(false);
     });
 
     // Test successful player search
